@@ -2,26 +2,40 @@ export function initCardVideos() {
   const videos = [...document.querySelectorAll('[data-card-video]')];
   document.querySelectorAll('[data-home-work-slider]').forEach(slider => {
     const cards = [...slider.querySelectorAll('.home-work-card')];
-    const step = () => Math.max(280, (cards[0]?.getBoundingClientRect().width || slider.clientWidth * .78) * .88);
+    if (!cards.length) return;
+    const firstCard = cards[0];
+    const cardOffset = card => card.offsetLeft - firstCard.offsetLeft;
     let activeFrame = 0;
+    let activeIndex = 0;
     const updateActive = () => {
       activeFrame = 0;
-      const center = slider.getBoundingClientRect().left + slider.clientWidth / 2;
-      let nearest = 0;
+      const focus = slider.scrollLeft + firstCard.offsetWidth / 2;
       let nearestDistance = Infinity;
+      const range = Math.max(260, slider.clientWidth * .72);
       cards.forEach((card,index) => {
-        const rect = card.getBoundingClientRect();
-        const distance = Math.abs(rect.left + rect.width / 2 - center);
-        if(distance < nearestDistance){nearest=index;nearestDistance=distance;}
-      });
-      cards.forEach((card,index) => {
-        card.classList.toggle('is-active',index===nearest);
-        card.classList.toggle('is-near',Math.abs(index-nearest)===1);
+        const distance = cardOffset(card) + card.offsetWidth / 2 - focus;
+        const normalized = Math.max(-2.1, Math.min(2.1, distance / range));
+        const abs = Math.abs(normalized);
+        card.style.setProperty('--card-rotate', `${normalized * -34}deg`);
+        card.style.setProperty('--card-z', `${abs < .12 ? 145 : Math.max(-245, 90 - abs * 190)}px`);
+        card.style.setProperty('--card-y', `${Math.min(38, abs * 25)}px`);
+        card.style.setProperty('--card-scale', `${abs < .12 ? 1.08 : Math.max(.72, 1 - abs * .17)}`);
+        card.style.setProperty('--card-x', `${normalized * -7}px`);
+        card.style.setProperty('--card-opacity', `${Math.max(.38, 1 - abs * .28)}`);
+        card.style.zIndex = String(100 - Math.round(abs * 20));
+        card.classList.toggle('is-active', abs < .34);
+        card.classList.toggle('is-near', abs >= .34 && abs < 1.05);
+        if (abs < nearestDistance) { activeIndex = index; nearestDistance = abs; }
       });
     };
     const requestActiveUpdate = () => {if(!activeFrame)activeFrame=requestAnimationFrame(updateActive);};
+    const goToCard = index => {
+      const card = cards[Math.max(0, Math.min(cards.length - 1, index))];
+      slider.scrollTo({left:cardOffset(card),behavior:'smooth'});
+    };
     slider.addEventListener('scroll',requestActiveUpdate,{passive:true});
     addEventListener('resize',requestActiveUpdate,{passive:true});
+    addEventListener('load',requestActiveUpdate,{once:true});
     updateActive();
 
     let dragStartX=0, dragStartScroll=0, dragged=false;
@@ -41,11 +55,11 @@ export function initCardVideos() {
     slider.addEventListener('pointercancel',endDrag);
     slider.addEventListener('click',event=>{if(slider.dataset.suppressClick){event.preventDefault();event.stopPropagation();delete slider.dataset.suppressClick;}},true);
 
-    slider.closest('.home-work-section')?.querySelector('[data-home-work-prev]')?.addEventListener('click', () => slider.scrollBy({left:-step(),behavior:'smooth'}));
-    slider.closest('.home-work-section')?.querySelector('[data-home-work-next]')?.addEventListener('click', () => slider.scrollBy({left:step(),behavior:'smooth'}));
+    slider.closest('.home-work-section')?.querySelector('[data-home-work-prev]')?.addEventListener('click', () => goToCard(activeIndex - 1));
+    slider.closest('.home-work-section')?.querySelector('[data-home-work-next]')?.addEventListener('click', () => goToCard(activeIndex + 1));
     slider.addEventListener('keydown', event => {
-      if(event.key==='ArrowRight'){event.preventDefault();slider.scrollBy({left:step(),behavior:'smooth'});}
-      if(event.key==='ArrowLeft'){event.preventDefault();slider.scrollBy({left:-step(),behavior:'smooth'});}
+      if(event.key==='ArrowRight'){event.preventDefault();goToCard(activeIndex + 1);}
+      if(event.key==='ArrowLeft'){event.preventDefault();goToCard(activeIndex - 1);}
     });
   });
   if (!videos.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
