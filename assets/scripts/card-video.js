@@ -1,7 +1,46 @@
 export function initCardVideos() {
   const videos = [...document.querySelectorAll('[data-card-video]')];
   document.querySelectorAll('[data-home-work-slider]').forEach(slider => {
-    const step = () => Math.max(280, slider.clientWidth * .78);
+    const cards = [...slider.querySelectorAll('.home-work-card')];
+    const step = () => Math.max(280, (cards[0]?.getBoundingClientRect().width || slider.clientWidth * .78) * .88);
+    let activeFrame = 0;
+    const updateActive = () => {
+      activeFrame = 0;
+      const center = slider.getBoundingClientRect().left + slider.clientWidth / 2;
+      let nearest = 0;
+      let nearestDistance = Infinity;
+      cards.forEach((card,index) => {
+        const rect = card.getBoundingClientRect();
+        const distance = Math.abs(rect.left + rect.width / 2 - center);
+        if(distance < nearestDistance){nearest=index;nearestDistance=distance;}
+      });
+      cards.forEach((card,index) => {
+        card.classList.toggle('is-active',index===nearest);
+        card.classList.toggle('is-near',Math.abs(index-nearest)===1);
+      });
+    };
+    const requestActiveUpdate = () => {if(!activeFrame)activeFrame=requestAnimationFrame(updateActive);};
+    slider.addEventListener('scroll',requestActiveUpdate,{passive:true});
+    addEventListener('resize',requestActiveUpdate,{passive:true});
+    updateActive();
+
+    let dragStartX=0, dragStartScroll=0, dragged=false;
+    slider.addEventListener('pointerdown',event=>{
+      if(event.pointerType!=='mouse'||event.button!==0)return;
+      dragStartX=event.clientX;dragStartScroll=slider.scrollLeft;dragged=false;
+      slider.setPointerCapture(event.pointerId);slider.classList.add('is-dragging');
+    });
+    slider.addEventListener('pointermove',event=>{
+      if(!slider.hasPointerCapture(event.pointerId))return;
+      const delta=event.clientX-dragStartX;
+      if(Math.abs(delta)>5)dragged=true;
+      if(dragged){slider.scrollLeft=dragStartScroll-delta;event.preventDefault();}
+    });
+    const endDrag=event=>{if(!slider.hasPointerCapture(event.pointerId))return;slider.releasePointerCapture(event.pointerId);slider.classList.remove('is-dragging');if(dragged)slider.dataset.suppressClick='true';};
+    slider.addEventListener('pointerup',endDrag);
+    slider.addEventListener('pointercancel',endDrag);
+    slider.addEventListener('click',event=>{if(slider.dataset.suppressClick){event.preventDefault();event.stopPropagation();delete slider.dataset.suppressClick;}},true);
+
     slider.closest('.home-work-section')?.querySelector('[data-home-work-prev]')?.addEventListener('click', () => slider.scrollBy({left:-step(),behavior:'smooth'}));
     slider.closest('.home-work-section')?.querySelector('[data-home-work-next]')?.addEventListener('click', () => slider.scrollBy({left:step(),behavior:'smooth'}));
     slider.addEventListener('keydown', event => {
