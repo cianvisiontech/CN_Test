@@ -64,6 +64,15 @@ function cn_start_session(): void
     if (session_status() === PHP_SESSION_ACTIVE) {
         return;
     }
+    // Keep admin sessions in our own private folder (next to config.php, outside public_html).
+    // The host's default session folder does not keep data on this account.
+    $sessionDir = dirname(cn_config_path()) . '/sessions';
+    if (!is_dir($sessionDir)) {
+        @mkdir($sessionDir, 0700, true);
+    }
+    if (is_dir($sessionDir) && is_writable($sessionDir)) {
+        session_save_path($sessionDir);
+    }
     $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
     session_name('cnadmin');
     session_set_cookie_params([

@@ -122,9 +122,11 @@ function cn_handle_upload(array $config): array
 if (!$config) {
     $view = 'setup';
     $generatedHash = null;
-    if ($_SERVER['REQUEST_METHOD'] === 'POST' && cn_check_csrf()) {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pw = (string) ($_POST['new_password'] ?? '');
-        if (strlen($pw) < 12) {
+        if (!cn_check_csrf()) {
+            $error = 'The page expired or this browser blocked the cookie. Reload the page and try again.';
+        } elseif (strlen($pw) < 12) {
             $error = 'Use at least 12 characters.';
         } else {
             $generatedHash = password_hash($pw, PASSWORD_DEFAULT);
