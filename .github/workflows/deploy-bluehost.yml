@@ -1,0 +1,43 @@
+name: Deploy to Bluehost
+
+# Every push to the redesign branch builds the site, checks it, and uploads
+# the generated dist/ folder to Bluehost over FTPS. Only changed files are sent.
+# You can also run it by hand from the GitHub "Actions" tab.
+on:
+  push:
+    branches: [redesign]
+  workflow_dispatch:
+
+# Never run two uploads at the same time.
+concurrency:
+  group: deploy-bluehost
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+      # Stops the deploy if a page has a broken link, missing SEO tags or bad schema.
+      - run: npm run check
+
+      - name: Upload dist/ to Bluehost
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./dist/
+          # Folder on Bluehost, relative to where the FTP account opens. Must end with "/".
+          # e.g. "public_html/"  (or "./" if the FTP account already opens inside public_html)
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
