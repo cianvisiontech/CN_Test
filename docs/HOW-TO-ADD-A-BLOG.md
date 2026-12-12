@@ -1,5 +1,9 @@
 # How to add a blog post
 
+**Easiest way:** use the blog admin at https://creativenerds.in/admin/ and upload the Word
+file and cover photo. See [ADMIN-SETUP.md](ADMIN-SETUP.md). The steps below are the manual
+way, for developers.
+
 Pushing to the `redesign` branch publishes the site to Bluehost automatically
 (see `.github/workflows/deploy-bluehost.yml`). A new post needs two files.
 

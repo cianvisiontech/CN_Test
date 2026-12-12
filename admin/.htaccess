@@ -1,0 +1,12 @@
+# Blog admin: PHP entry point, nothing listable, helper files never served.
+DirectoryIndex index.php
+Options -Indexes
+
+<FilesMatch "^(lib\.php|\.user\.ini|.*\.(json|md|log))$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+  Header set Cache-Control "no-store"
+</IfModule>

@@ -7,3 +7,5 @@ dist/
 /_archive/original-video/
 .DS_Store
 Thumbs.db
+__pycache__/
+*.pyc

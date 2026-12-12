@@ -148,6 +148,8 @@ await copyDir('assets/images/portfolio','assets/images/portfolio');
 await copyDir('assets/video/projects','assets/video/projects');
 for(const file of ['assets/images/brand/creative-nerds-logo.png','assets/images/brand/creative-nerds-social-card.png','assets/images/brand/favicon.png','assets/images/about/aboutus.png','assets/video/portal-reel.mp4'])await copyPath(file);
 await copyDir('assets/images/journal','assets/images/journal');
+// Blog admin (PHP) for the owner; secrets stay outside the web folder, see docs/ADMIN-SETUP.md.
+await copyDir('admin','admin');
 for(const {d} of blogs)if(d.image)await copyPath(d.image.replace(/^\//,''));
 // Apache configuration is only needed on Apache hosts such as Bluehost.
 // Netlify does not use .htaccess, so skip it when it is not present.
@@ -163,5 +165,5 @@ for (const file of ['.htaccess', 'robots.txt']) {
 const sitemap=[...pageDefs.map(x=>x[0]),...serviceJsons.map(s=>`/services/${s.slug}.html`),'/blogs.html',...blogs.map(x=>x.d.url||`/blogs/${x.d.slug}.html`),...validWorks.map(w=>`/work/${w.data.slug}.html`)];
 const sitemapDate=new Date().toISOString().slice(0,10);
 await fs.writeFile(path.join(out,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...new Set(sitemap)].map(u=>`  <url><loc>${new URL(u,`${base}/`).href}</loc><lastmod>${sitemapDate}</lastmod></url>`).join('\n')}\n</urlset>\n`);
-await fs.writeFile(path.join(out,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${base}/sitemap.xml\n`);
+await fs.writeFile(path.join(out,'robots.txt'),`User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: ${base}/sitemap.xml\n`);
 console.log(`Built ${new Set(sitemap).size} pages into dist (${staging?'staging/noindex':'production'} mode).`);

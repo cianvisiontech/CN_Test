@@ -56,6 +56,9 @@
 - `scripts/migrate-blog-content.mjs` — one-time migration helper used to structure the existing articles.
 - `scripts/check-links.mjs` — checks generated HTML for missing local files.
 - `scripts/validate-seo.mjs` — checks titles, descriptions, canonical/OG/Twitter metadata, one H1, and GTM on every generated page.
+- `scripts/import_word_posts.py` — converts Word uploads from the blog admin (`imports/incoming/`) into articles; dependencies in `scripts/requirements.txt`.
+- `admin/` — PHP blog admin (login, Word + photo upload, publish status). Secrets live outside `public_html`; see `docs/ADMIN-SETUP.md`.
+- `imports/` — blog admin uploads: `incoming/` waiting, `failed/` rejected, `log/` result of each upload.
 - `scripts/validate-schema.mjs` — parses each generated JSON-LD block.
 - `tools/preview-server.mjs` — small Node static file server for the generated `dist/`; it is not part of production hosting.
 - `netlify.toml` — tells Netlify to run the static build and publish `dist/`.
