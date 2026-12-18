@@ -105,6 +105,7 @@
 .faq-list summary::after{content:"+";float:right;color:var(--violet)}
 .faq-list details[open] summary::after{content:"−"}
 .faq-list details p{max-width:760px;color:var(--muted);margin:13px 0 0}
+.faq-list details :is(ul,ol){max-width:760px;color:var(--muted);margin:13px 0 0}
 .breadcrumbs{display:flex;gap:10px;align-items:center;padding-top:calc(var(--header-height) + 22px);font:12px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .breadcrumbs a:hover{color:var(--violet)}
 .related-posts{border-top:1px solid var(--line)}

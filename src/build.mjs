@@ -1,3 +1,4 @@
+import { formatFaq } from './article-faq.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -115,7 +116,7 @@ for (const s of serviceJsons) {
 
 const blogFiles = await (async()=>{const result=[]; async function walk(d){for(const ent of await fs.readdir(path.join(root,d),{withFileTypes:true})){const p=path.join(d,ent.name);if(ent.isDirectory())await walk(p);else if(ent.name.endsWith('.html'))result.push(p)}} await walk('content/blogs'); return result;})();
 const blogs=[];
-for(const f of blogFiles){const {data:d,body:sourceBody}=await readHtmlRecord(f);if(!d.slug)continue;let image=d.image?.replace(/^\/assets\/images\/blog\//,'/assets/images/journal/');if(image&&!await fs.access(path.join(root,image.replace(/^\//,''))).then(()=>true).catch(()=>false))image=null;const serviceAliases={'/social-media-marketing.html':'/services/social-media-marketing.html','/seo-organic-growth.html':'/services/seo-organic-growth.html','/website-design-development.html':'/services/website-design-development.html'};let body=sourceBody;for(const [from,to] of Object.entries(serviceAliases))body=body.replaceAll(`href="${from}`,`href="${to}`);if(d.description==='Your reach didn')d.description="Your reach didn't drop for no reason. Here's the real 2026 Instagram algorithm shift behind it, and what actual Instagram marketing looks like now.";blogs.push({d:{...d,url:d.url,image},body});}
+for(const f of blogFiles){const {data:d,body:sourceBody}=await readHtmlRecord(f);if(!d.slug)continue;let image=d.image?.replace(/^\/assets\/images\/blog\//,'/assets/images/journal/');if(image&&!await fs.access(path.join(root,image.replace(/^\//,''))).then(()=>true).catch(()=>false))image=null;const serviceAliases={'/social-media-marketing.html':'/services/social-media-marketing.html','/seo-organic-growth.html':'/services/seo-organic-growth.html','/website-design-development.html':'/services/website-design-development.html'};let body=sourceBody;for(const [from,to] of Object.entries(serviceAliases))body=body.replaceAll(`href="${from}`,`href="${to}`);if(d.description==='Your reach didn')d.description="Your reach didn't drop for no reason. Here's the real 2026 Instagram algorithm shift behind it, and what actual Instagram marketing looks like now.";const faq=formatFaq(body);blogs.push({d:{...d,url:d.url,image,faq:Array.isArray(d.faq)&&d.faq.length?d.faq:faq.faqs},body:faq.body});}
 blogs.sort((a,b)=>String(b.d.date||'').localeCompare(String(a.d.date||'')));
 for (const [url,title,description,key,schemaType] of pageDefs) await render({url,title,description,key,body:await bodyFor(key),schemaType});
 const blogCards=blogs.map((b,i)=>journalCard(b,i,i===0)).join('');
