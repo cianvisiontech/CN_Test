@@ -8,6 +8,7 @@ The admin page commits each upload to imports/incoming/<id>/:
 For every upload this script writes
     content/blogs/2/<slug>.html                     the article source the site build reads
     assets/images/journal/<slug>-cover.webp        the resized cover photo
+    assets/images/journal/<slug>-share.jpg         the link-preview version of the cover
     assets/images/journal/<slug>-<n>.webp          any photos placed inside the Word file
     imports/log/<id>.json                          the result, read back by the admin page
 
@@ -46,6 +47,8 @@ from pathlib import Path
 import mammoth
 from bs4 import BeautifulSoup, NavigableString, Tag
 from PIL import Image, ImageOps
+
+from share_image import save_share_image, share_path
 
 ROOT = Path(__file__).resolve().parent.parent
 INCOMING = ROOT / "imports" / "incoming"
@@ -409,6 +412,9 @@ def convert(upload: Path, verify: bool = False) -> dict:
     cover_rel = f"/assets/images/journal/{slug}-cover.webp"
     remember(ROOT / cover_rel.lstrip("/"))
     save_webp(covers[0].read_bytes(), ROOT / cover_rel.lstrip("/"), COVER_MAX_WIDTH)
+    share = share_path(ROOT / cover_rel.lstrip("/"))
+    remember(share)
+    save_share_image(covers[0].read_bytes(), share)
     html_body = "\n".join(str(b) for b in body)
     for n, data in enumerate(inline_images, start=1):
         rel = f"/assets/images/journal/{slug}-{n}.webp"
