@@ -53,15 +53,15 @@
 .jc-more{margin-top:auto;padding-top:6px;display:inline-flex;align-items:center;gap:10px;font:12.5px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
 .jc-more i{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;font-style:normal;color:var(--violet);transition:transform .45s var(--ease),background .3s,color .3s,border-color .3s}
 .journal-card>a:hover .jc-more i{transform:rotate(45deg);background:var(--violet);border-color:var(--violet);color:#fff}
-/* featured first card */
-.journal-card--feature{grid-column:span 2}
-.journal-card--feature>a{flex-direction:row}
-.journal-card--feature .jc-media{flex:0 0 56%;aspect-ratio:auto;min-height:340px}
+/* featured first card: full row, image in the same 16:10 shape as the other cards (covers are 1600x1000) */
+.journal-card--feature{grid-column:1/-1}
+.journal-card--feature>a{flex-direction:row;align-items:center}
+.journal-card--feature .jc-media{flex:0 0 56%}
 .journal-card--feature .jc-body{justify-content:center;padding:34px}
 .journal-card--feature h3{font-size:clamp(26px,3vw,42px)}
 .journal-card--feature .jc-body p{-webkit-line-clamp:4;font-size:16px}
 .journal-grid--home .journal-card--feature{grid-column:auto}
-@media(max-width:1000px){.journal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.journal-card--feature{grid-column:span 2}.journal-grid--home{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.journal-grid,.journal-grid--home{grid-template-columns:1fr}.journal-card--feature{grid-column:auto}.journal-card--feature>a{flex-direction:column}.journal-card--feature .jc-media{flex:none;aspect-ratio:16/10;min-height:0}.journal-card--feature .jc-body{padding:22px}}
+@media(max-width:1000px){.journal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.journal-card--feature>a{flex-direction:column;align-items:stretch}.journal-card--feature .jc-media{flex:none}.journal-grid--home{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.journal-grid,.journal-grid--home{grid-template-columns:1fr}.journal-card--feature .jc-body{padding:22px}}
 @media(hover:none){.journal-card>a{transform:none!important}}
 @media(prefers-reduced-motion:reduce){.jc-media img{transform:none!important}.journal-card>a{transform:none!important}}

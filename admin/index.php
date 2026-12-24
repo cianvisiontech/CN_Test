@@ -316,7 +316,7 @@ if (!$config) {
     <input type="hidden" name="action" value="upload">
     <label for="docx">Word file <span class="hint">.docx, written in the blog template layout</span></label>
     <input id="docx" name="docx" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
-    <label for="cover">Cover photo <span class="hint">JPG, PNG or WEBP, at least 1600 px wide is best</span></label>
+    <label for="cover">Cover photo <span class="hint">JPG, PNG or WEBP, 1600 x 1000 px is best</span></label>
     <input id="cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp" required>
     <div class="row">
       <div>
