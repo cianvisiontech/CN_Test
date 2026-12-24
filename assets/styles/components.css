@@ -98,7 +98,7 @@
 .deliverable-card{padding:27px;background:var(--paper)}
 .deliverable-card h3{font-size:21px;font-weight:500;margin:0 0 9px}
 .deliverable-card p{margin:0;color:var(--muted);font-size:14px}
-.faq-list{border-top:1px solid var(--line)}
+.faq-list{--line:#e2d6bb;border-top:1px solid var(--line)}
 .faq-list details{border-bottom:1px solid var(--line);padding:19px 0}
 .faq-list summary{cursor:pointer;font-size:19px;font-weight:500;list-style:none}
 .faq-list summary::-webkit-details-marker{display:none}
@@ -123,7 +123,14 @@
 .confirmation-mark{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:#e4d4ff;color:var(--violet);font-size:30px;margin-bottom:24px}
 .not-found-number{font-size:clamp(100px,24vw,300px);line-height:.72;letter-spacing:-.11em;margin:40px 0;color:var(--violet);font-weight:700}
 .not-found-number span{color:var(--orange)}
-.cta-band{position:relative;overflow:hidden;background:var(--violet);color:white;padding:clamp(36px,8vw,100px);margin-block:clamp(60px,9vw,120px)}
+.cta-band{position:relative;overflow:hidden;background:#7B21E8;color:white;padding:clamp(36px,8vw,100px);margin-block:clamp(60px,9vw,120px)}
 .cta-band .eyebrow{color:#f8deca}.cta-band h2{font-size:clamp(58px,12vw,148px);line-height:.8;letter-spacing:-.09em;font-weight:500;margin:24px 0}.cta-band h2 em{color:#ffc28b;font-family:Georgia,serif;font-weight:400}.cta-band p{max-width:390px;color:#f0dff8}
 @media(max-width:850px){.split-section{grid-template-columns:1fr;gap:22px}.article-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.testimonial-grid{grid-template-columns:1fr}.process-timeline{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:32px}}
 @media(max-width:560px){.section-heading{display:block}.section-heading>.text-link{margin-top:22px}.pillar-grid,.project-grid,.deliverable-grid,.related-service-list{grid-template-columns:1fr}.pillar-card,.pillar-card:nth-child(even){min-height:190px;padding:22px 0;border-left:0}.project-grid{gap:35px}.article-grid{grid-template-columns:1fr}.client-list{grid-template-columns:1fr}.process-timeline{grid-template-columns:1fr 1fr;gap:28px 16px}.process-timeline li{padding:0}.related-service-list a:nth-child(even){padding-left:0;border-left:0}.footer-top h2{font-size:58px}}
+
+/* Tighter spacing for Client Testimonials */
+
+.testimonials-section {
+  padding-top: 55px !important;
+  padding-bottom: 55px !important;
+}

@@ -45,7 +45,39 @@ const pageDefs = [
  ['/404.html','Page not found | Creative Nerds','The page you requested could not be found.','404','WebPage']
 ];
 const serviceJsons = (await Promise.all((await files('content/services','.json')).map(json))).map(s => ({...s, short:s.short||s.shortName, deliverables:(s.deliverables||[]).map(x=>Array.isArray(x)?`${x[0]}: ${x[1]}`:x), process:(s.process||[]).map(x=>Array.isArray(x)?{title:x[0],description:x[1]}:x), faqs:(s.faqs||[]).map(x=>Array.isArray(x)?{question:x[0],answer:x[1]}:x), relatedServices:s.relatedServices||s.related||[]}));
-const serviceCards = serviceJsons.map((s,i) => `<a class="pillar-card reveal" style="--reveal-delay:${(i%2)*90+Math.floor(i/2)*60}ms" href="/services/${esc(s.slug)}.html"><span class="card-index">${esc(s.number || '✳')}</span><h3>${esc(s.title)}</h3><p>${esc(s.intro)}</p><span class="text-link">Explore service ↗</span></a>`).join('');
+const serviceCards = `
+  <div class="services-showcase" data-services-showcase>
+    <div class="services-showcase-list">
+      ${serviceJsons.map((s, i) => `
+        <button
+          class="service-showcase-item ${i === 0 ? 'is-active' : ''}"
+          type="button"
+          data-service-index="${i}"
+          aria-pressed="${i === 0 ? 'true' : 'false'}"
+        >
+          <span class="service-number">${esc(s.number || String(i + 1).padStart(2, '0'))}</span>
+          <span class="service-name">${esc(s.title)}</span>
+          <span class="service-arrow">↗</span>
+        </button>
+      `).join('')}
+    </div>
+
+    <div class="services-showcase-content">
+      ${serviceJsons.map((s, i) => `
+        <article
+          class="service-showcase-panel ${i === 0 ? 'is-active' : ''}"
+          data-service-panel="${i}"
+          ${i === 0 ? '' : 'hidden'}
+        >
+          <span class="eyebrow">What we do / ${esc(s.number || String(i + 1).padStart(2, '0'))}</span>
+          <h2>${esc(s.title)}</h2>
+          <p>${esc(s.intro)}</p>
+          <a class="text-link" href="/services/${esc(s.slug)}.html">Explore service ↗</a>
+        </article>
+      `).join('')}
+    </div>
+  </div>
+`;
 const clients = await json('content/clients.json');
 const clientList = clients.map(c => `<span>${esc(c.name)}</span>`).join('');
 const workFiles = await files('content/work','.html');
@@ -57,7 +89,7 @@ const projectCard = (w) => {
   ? `<img class="image-reveal" src="${esc(d.image)}" alt="${esc(d.imageAlt || d.client+' project')}" loading="lazy" width="1200" height="810">`
   : `<div class="project-placeholder" aria-label="${esc(d.client)} project preview"><span>${esc(d.client)}</span><small>Selected project</small></div><span class="preview-note" data-preview-placeholder hidden>Preview mode · Add approved project imagery</span>`;
  const media = d.video
-  ? `<video class="card-video" data-card-video muted loop playsinline preload="metadata"${d.image?` poster="${esc(d.image)}"`:''}><source src="${esc(d.video)}#t=0.1" type="video/mp4"></video>`
+  ? `<video class="card-video" data-card-video muted loop playsinline preload="metadata"${d.image?` poster="${esc(d.image)}"`:''}><source src="${esc(d.video)}" type="video/mp4"></video>`
   : image;
  const playIcon = d.video ? '<span class="project-play" aria-hidden="true">▶</span>' : '';
  const external = d.clientUrl ? `<a class="text-link" href="${esc(d.clientUrl)}" target="_blank" rel="noopener noreferrer">${d.instagram?'View Instagram ↗':'Visit website ↗'}</a>` : '';
@@ -71,10 +103,25 @@ const projectCard = (w) => {
 };
 const projectCards = validWorks.map(projectCard).join('');
 const homeWorkCards = validWorks.map(({data:d},i) => {
- const media = d.video
-  ? `<video class="home-work-video" data-card-video data-home-card-video muted loop playsinline preload="metadata"${d.image?` poster="${esc(d.image)}"`:''}><source src="${esc(d.video)}#t=0.1" type="video/mp4"></video>`
-  : d.image ? `<img src="${esc(d.image)}" alt="${esc(d.imageAlt||d.client+' project') }" loading="${i<3?'eager':'lazy'}">` : `<span class="home-work-placeholder">${esc(d.client)}</span>`;
- return `<article class="home-work-card"><a href="/work/${esc(d.slug)}.html" aria-label="View ${esc(d.client)} ${esc(d.categoryLabel||d.category)} project"><div class="home-work-media${d.video?' has-video':''}">${media}<span class="home-work-open" aria-hidden="true">↗</span>${d.video?'<span class="home-work-play" aria-hidden="true">▶</span>':''}</div><div class="home-work-card-copy"><h3>${esc(d.client)}</h3><span>${esc(d.categoryLabel||d.category)}</span></div></a></article>`;
+  const isReel = d.videoAspect === 'vertical';
+
+  const media = d.video
+    ? `<video class="home-work-video${isReel?' is-vertical':''}" data-card-video data-home-card-video muted loop playsinline preload="metadata"${d.image?` poster="${esc(d.image)}"`:''}><source src="${esc(d.video)}" type="video/mp4"></video>`
+    : d.image
+      ? `<img src="${esc(d.image)}" alt="${esc(d.imageAlt||d.client+' project')}" loading="${i<3?'eager':'lazy'}">`
+      : `<span class="home-work-placeholder">${esc(d.client)}</span>`;
+
+   return `<article class="home-work-card">
+    <div class="home-work-media${d.video?' has-video':''}${isReel?' is-reel':''}">
+      ${media}
+      ${''}
+      <a class="home-work-open" href="/work/${esc(d.slug)}.html" aria-label="View ${esc(d.client)} project">↗</a>
+    </div>
+    <div class="home-work-card-copy">
+      <h3>${esc(d.client)}</h3>
+      <span>${esc(d.categoryLabel||d.category)}</span>
+    </div>
+  </article>`;
 }).join('');
 const pillarCards = serviceJsons.slice(0,4).map((s,i)=>`<a class="pillar-card reveal" style="--reveal-delay:${i*90}ms" href="/services/${esc(s.slug)}.html"><span class="card-index">✳</span><h3>${esc(s.title)}</h3><p>${esc(s.short || s.intro)}</p><span class="text-link">Explore service ↗</span></a>`).join('');
 const testimonial = await json('content/testimonials.json');
@@ -84,7 +131,28 @@ const fmtDate = (v) => { const dt = new Date(v); return isNaN(dt) ? String(v||''
 const journalCard = ({d}, i, feature=false) => `<article class="journal-card reveal${feature?' journal-card--feature':''}" style="--reveal-delay:${Math.min(i,8)*80}ms"><a href="${esc(d.url||`/blogs/${d.slug}.html`)}"><div class="jc-media">${d.image?`<img src="${esc(d.image)}" alt="${esc(d.imageAlt||d.title||'')}" loading="lazy">`:'<div class="jc-placeholder">Creative Nerds Journal</div>'}<span class="jc-cat">${esc(d.category||'Journal')}</span></div><div class="jc-body"><span class="jc-meta"><b>${String(i+1).padStart(2,'0')}</b><time datetime="${esc(d.date||'')}">${esc(fmtDate(d.date))}</time></span><h3>${esc(d.title)}</h3><p>${esc(d.description||'')}</p><span class="jc-more"><span>Read article</span><i aria-hidden="true">↗</i></span></div></a></article>`;
 const recentBlogs = blogs => blogs.slice(0,3).map((b,i)=>journalCard(b,i)).join('');
 const bodyFor = async (key) => {
- let html=(await read(`src/pages/${key}.html`)).replace('{{pillar_cards}}',pillarCards).replace('{{all_service_cards}}',serviceCards).replaceAll('{{project_cards}}',projectCards).replace('{{home_work_cards}}',homeWorkCards).replace('{{client_list}}',clientList).replace('{{testimonials}}',testimonialCards).replace('{{journal_highlights}}',recentBlogs(blogs)).replaceAll('{{cta}}',cta).replaceAll('{{phone_link}}',esc(config.PHONE_LINK)).replaceAll('{{phone_display}}',esc(config.PHONE_DISPLAY)).replaceAll('{{email}}',esc(config.EMAIL)).replaceAll('{{address}}',esc(config.ADDRESS));
+const serviceSliderData = JSON.stringify(
+  serviceJsons.map(s => ({
+    title: s.title,
+    intro: s.intro,
+    url: `/services/${s.slug}.html`
+  }))
+);
+
+let html=(await read(`src/pages/${key}.html`))
+  .replace('{{service_slider_data}}', serviceSliderData)
+  .replace('{{pillar_cards}}',pillarCards)
+  .replace('{{all_service_cards}}',serviceCards)
+  .replaceAll('{{project_cards}}',projectCards)
+  .replace('{{home_work_cards}}',homeWorkCards)
+  .replace('{{client_list}}',clientList)
+  .replace('{{testimonials}}',testimonialCards)
+  .replace('{{journal_highlights}}',recentBlogs(blogs))
+  .replaceAll('{{cta}}',cta)
+  .replaceAll('{{phone_link}}',esc(config.PHONE_LINK))
+  .replaceAll('{{phone_display}}',esc(config.PHONE_DISPLAY))
+  .replaceAll('{{email}}',esc(config.EMAIL))
+  .replaceAll('{{address}}',esc(config.ADDRESS));
  if(key==='privacy-policy') { const old=await read('_archive/phase1-pages/privacy-policy.html'); const start=old.indexOf('<p>Effective Date:'); const end=old.indexOf('</h5>',start); const section=start>=0&&end>start?old.slice(start,end+5).replace(/<br\s*\/?\s*>/gi,'<br>').replace(/\sclass="[^"]*"/g,''):''; html=html.replace(/<section class="section wrap prose">[\s\S]*?<\/section>/,`<section class="section wrap prose">${section}</section>`).replace('The existing privacy statement is being reviewed for this redesign. For questions about an enquiry, contact','Read the current privacy information below. For questions, contact'); }
  if(key==='contact') html=html.replace('<form class="project-form" data-contact-form novalidate>','<form class="project-form" data-contact-form data-endpoint="'+esc(config.FORM_ENDPOINT)+'" novalidate>').replace('We use these details only to reply to your enquiry.','');
  return html;
@@ -107,11 +175,10 @@ const articleMetaBySlug={};
 async function indexBlogFiles(dir){for(const entry of await fs.readdir(path.join(root,dir),{withFileTypes:true})){const file=path.join(dir,entry.name);if(entry.isDirectory()){await indexBlogFiles(file);continue;}if(!entry.name.endsWith('.html'))continue;const {data}=await readHtmlRecord(file);if(data.slug)articleMetaBySlug[data.slug]=data;}}
 await indexBlogFiles('content/blogs');
 for (const s of serviceJsons) {
- const faqSchema={'@context':'https://schema.org','@type':'FAQPage',mainEntity:(s.faqs||[]).map(f=>({'@type':'Question',name:f.question,acceptedAnswer:{'@type':'Answer',text:f.answer}}))};
  const relatedArticles=(s.blogs||[]).map(slug=>articleMetaBySlug[slug]).filter(Boolean).map(d=>`<article class="journal-card"><a href="${esc(d.url)}"><span class="eyebrow">${esc(d.category||'Journal')}</span><h3>${esc(d.title)}</h3><p>${esc(d.description||'')}</p><span class="text-link">Read article ↗</span></a></article>`).join('');
  const relatedProjects=validWorks.filter(w=>(s.projects||[]).includes(w.data.slug)).map(projectCard).join('');
- const body=`<section class="page-hero wrap"><span class="eyebrow">Creative Nerds services</span><h1>${esc(s.title)}</h1><p>${esc(s.intro)}</p><a class="button button-primary" href="/contact.html">Discuss your project ↗</a></section><section class="section wrap"><div class="split-section"><div><span class="eyebrow">The opportunity</span><h2>Clear thinking.<br><em>Useful outcomes.</em></h2></div><div><p>${esc(s.audience || s.intro)}</p><h3>What we can help with</h3><ul class="deliverable-list">${(s.deliverables||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div></section><section class="section section-quiet"><div class="wrap"><div class="section-heading"><span class="eyebrow">How we work</span><h2>From first thought<br>to <em>what's next.</em></h2></div><ol class="process-timeline">${(s.process||[]).map((x,i)=>`<li><span>${String(i+1).padStart(2,'0')}</span><h3>${esc(x.title)}</h3><p>${esc(x.description)}</p></li>`).join('')}</ol></div></section><section class="section wrap"><div class="section-heading"><span class="eyebrow">Questions</span><h2>A few useful<br><em>answers.</em></h2></div><div class="faq-list">${(s.faqs||[]).map(f=>`<details><summary>${esc(f.question)}</summary><p>${esc(f.answer)}</p></details>`).join('')}</div></section><section class="section section-quiet"><div class="wrap"><div class="section-heading"><span class="eyebrow">Related ideas</span><h2>Keep exploring.</h2></div><div class="journal-grid">${relatedArticles}</div></div></section><section class="section wrap"><div class="section-heading"><span class="eyebrow">Selected work</span><h2>Related projects.</h2></div><div class="project-grid">${relatedProjects}</div></section><section class="section wrap"><div class="section-heading"><span class="eyebrow">Explore further</span><h2>Related services</h2></div><div class="pillar-grid">${serviceJsons.filter(x=>(s.relatedServices||[]).includes(x.slug)).map(x=>`<a class="pillar-card" href="/services/${esc(x.slug)}.html"><h3>${esc(x.title)}</h3><p>${esc(x.short||x.intro)}</p></a>`).join('')}</div></section>`;
- await render({url:`/services/${s.slug}.html`,title:`${s.title} | Creative Nerds`,description:s.metaDescription||s.intro,key:`service-${s.slug}`,body,schemaType:'Service',extraSchema:s.faqs?.length?[faqSchema]:[]});
+ const body=`<section class="page-hero wrap"><span class="eyebrow">Creative Nerds services</span><h1>${esc(s.title)}</h1><p>${esc(s.intro)}</p><a class="button button-primary" href="/contact.html">Discuss your project ↗</a></section><section class="section wrap"><div class="split-section"><div><span class="eyebrow">The opportunity</span><h2>Clear thinking.<br><em>Useful outcomes.</em></h2></div><div><p>${esc(s.audience || s.intro)}</p><h3>What we can help with</h3><ul class="deliverable-list">${(s.deliverables||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div></section><section class="section wrap"><div class="section-heading"><span class="eyebrow">Selected work</span><h2>Related projects.</h2></div><div class="project-grid">${relatedProjects}</div></section><section class="section wrap"><div class="section-heading"><span class="eyebrow">Explore further</span><h2>Related services</h2></div><div class="pillar-grid">${serviceJsons.filter(x=>(s.relatedServices||[]).includes(x.slug)).map(x=>`<a class="pillar-card" href="/services/${esc(x.slug)}.html"><h3>${esc(x.title)}</h3><p>${esc(x.short||x.intro)}</p></a>`).join('')}</div></section>`;
+ await render({url:`/services/${s.slug}.html`,title:`${s.title} | Creative Nerds`,description:s.metaDescription||s.intro,key:`service-${s.slug}`,body,schemaType:'Service'});
 }
 
 const blogFiles = await (async()=>{const result=[]; async function walk(d){for(const ent of await fs.readdir(path.join(root,d),{withFileTypes:true})){const p=path.join(d,ent.name);if(ent.isDirectory())await walk(p);else if(ent.name.endsWith('.html'))result.push(p)}} await walk('content/blogs'); return result;})();
@@ -131,7 +198,7 @@ for(const w of validWorks){
   ? `<img class="image-reveal" src="${esc(d.image)}" alt="${esc(d.imageAlt||d.client+' project')}" loading="eager" width="1400" height="945">`
   : `<div class="project-placeholder case-placeholder"><span>${esc(d.client)}</span><small>Selected project</small></div><p class="preview-note" data-preview-placeholder hidden>Preview mode · Approved project visuals are still required for this case study.</p>`;
  const external = d.clientUrl ? `<a class="button button-secondary" href="${esc(d.clientUrl)}" target="_blank" rel="noopener noreferrer">${d.instagram?'View Instagram profile':'Visit live website'} ↗</a>` : '';
- const video = d.video ? `<div class="case-video-block reveal" id="project-reel"><span class="eyebrow">Social media work</span><video class="case-study-video" controls preload="metadata" playsinline aria-label="Social media work for ${esc(d.client)}"><source src="${esc(d.video)}" type="video/mp4">Your browser does not support embedded video.</video></div>` : '';
+ const video = d.video ? `<div class="case-video-block reveal" id="project-reel"><span class="eyebrow">Social media work</span><video class="case-study-video" controls preload="metadata" playsinline loop aria-label="Social media work for ${esc(d.client)}"><source src="${esc(d.video)}" type="video/mp4"></video></div>` : '';
  const overview = hasReal(d.overview) ? `<section class="case-copy-block reveal"><span class="eyebrow">Overview</span><h2>The project</h2><p>${esc(d.overview)}</p></section>` : '';
  const approach = hasReal(d.approach) ? `<section class="case-copy-block reveal"><span class="eyebrow">Approach</span><h2>How we approached it</h2><p>${esc(d.approach)}</p></section>` : '';
  const deliverables = Array.isArray(d.deliverables)&&d.deliverables.length ? `<section class="case-copy-block reveal"><span class="eyebrow">Deliverables</span><h2>What was delivered</h2><ul class="deliverable-list">${d.deliverables.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>` : '';
@@ -147,7 +214,14 @@ for(const w of validWorks){
 for(const dir of ['assets/styles','assets/scripts','assets/fonts'])await copyDir(dir,dir);
 await copyDir('assets/images/portfolio','assets/images/portfolio');
 await copyDir('assets/video/projects','assets/video/projects');
-for(const file of ['assets/images/brand/creative-nerds-logo.png','assets/images/brand/creative-nerds-social-card.png','assets/images/brand/favicon.png','assets/images/about/aboutus.png','assets/video/portal-reel.mp4'])await copyPath(file);
+for(const file of [
+  'assets/images/brand/creative-nerds-logo.png',
+  'assets/images/brand/creative-nerds-social-card.png',
+  'assets/images/brand/favicon.png',
+  'assets/images/about/aboutus.png',
+  'assets/video/portal-reel.mp4',
+  'assets/video/hero-shapes-morph.mp4'
+]) await copyPath(file);
 await copyDir('assets/images/journal','assets/images/journal');
 // Blog admin (PHP) for the owner; secrets stay outside the web folder, see docs/ADMIN-SETUP.md.
 await copyDir('admin','admin');

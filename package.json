@@ -4,8 +4,12 @@
   "private": true,
   "description": "Static Creative Nerds website builder for Bluehost Apache hosting",
   "scripts": {
-    "build": "node src/build.mjs",
-    "dev": "node tools/preview-server.mjs dist",
-    "check": "node scripts/check-links.mjs && node scripts/validate-seo.mjs && node scripts/validate-schema.mjs"
+  "build": "node src/build.mjs",
+  "dev": "node tools/preview-server.mjs dist",
+  "watch": "node tools/watch.mjs",
+  "check": "node scripts/check-links.mjs && node scripts/validate-seo.mjs && node scripts/validate-schema.mjs"
+  },
+  "devDependencies": {
+    "chokidar": "^6.0.0"
   }
 }
