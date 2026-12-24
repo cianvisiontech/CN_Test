@@ -1,4 +1,5 @@
 import { formatFaq } from './article-faq.mjs';
+import { versionAssets } from './version-assets.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -241,4 +242,5 @@ const sitemap=[...pageDefs.map(x=>x[0]),...serviceJsons.map(s=>`/services/${s.sl
 const sitemapDate=new Date().toISOString().slice(0,10);
 await fs.writeFile(path.join(out,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...new Set(sitemap)].map(u=>`  <url><loc>${new URL(u,`${base}/`).href}</loc><lastmod>${sitemapDate}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 await fs.writeFile(path.join(out,'robots.txt'),`User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: ${base}/sitemap.xml\n`);
+await versionAssets(out);
 console.log(`Built ${new Set(sitemap).size} pages into dist (${staging?'staging/noindex':'production'} mode).`);
