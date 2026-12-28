@@ -147,14 +147,14 @@
 .home-work-controls{display:flex;gap:8px}
 .home-work-controls button{display:grid;place-items:center;width:46px;height:46px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink);font-size:22px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
 .home-work-controls button:hover{border-color:var(--violet);background:var(--violet);color:#fff}
-.home-work-slider{position:relative;width:100%;height:clamp(500px,55vw,650px);overflow:hidden;perspective:1600px;perspective-origin:50% 45%;touch-action:pan-y;cursor:grab;isolation:isolate}
+.home-work-slider{position:relative;width:100%;height:clamp(700px, 58vw, 780px);overflow:hidden;perspective:1600px;perspective-origin:50% 45%;touch-action:pan-y;cursor:grab;isolation:isolate}
 .home-work-slider:active,.home-work-slider.is-dragging{cursor:grabbing}
 .home-work-track{position:absolute;inset:0;width:100%;height:100%;transform-style:preserve-3d}
 .home-work-card{
   position:absolute;
   left:50%;
   top:50%;
-  width:clamp(320px,43vw,560px);
+  width:clamp(380px, 32vw, 460px);
   min-width:0;
   margin:0;
   transform-style:preserve-3d;
@@ -173,7 +173,7 @@
   position:relative;
   display:grid;
   place-items:center;
-  aspect-ratio:1.48;
+  aspect-ratio:3 / 4;
   overflow:hidden;
   border:1px solid #28221920;
   border-radius:18px;
@@ -192,13 +192,15 @@
   transform:scale(1);
   transition:transform .35s ease;
 }
-.home-work-media.is-reel img,.home-work-media.is-reel video{
-  width:auto;
-  max-width:100%;
-  height:100%;
-  object-fit:contain;
-  object-position:center;
-  background:#17151d;
+.home-work-media.is-reel img,
+.home-work-media.is-reel video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  object-fit: cover;
+  object-position: center;
+  background: #17151d;
 }
 .home-work-card:hover .home-work-media,.home-work-card.is-active:hover .home-work-media{
   border-color:#862af16b;
@@ -251,23 +253,34 @@
 .home-work-card-copy h3{margin:0;font-size:clamp(19px,2vw,25px);font-weight:600;letter-spacing:-.035em;line-height:1.2;color:#292333}
 .home-work-card-copy>span{color:#716b78;font:10px var(--font-mono);letter-spacing:.12em;text-align:center;text-transform:uppercase}
 
-@media(max-width:850px){
+@media(max-width:850px) {
   .nerds-values-grid{grid-template-columns:repeat(5,minmax(145px,1fr));overflow-x:auto}
   .nerd-value{padding-inline:16px}
   .home-work-heading{align-items:flex-start;flex-direction:column}
   .home-work-actions{width:100%;justify-content:space-between}
-  .home-work-card{width:min(68vw,420px)}
+  .home-work-card {
+    width: min(82vw, 360px);
+  }
+
+  .home-work-slider {
+    height: 700px;
+  }
 }
 
-@media(max-width:560px){
+@media(max-width:560px) {
   .nerds-values-heading{margin-bottom:32px}
   .nerds-values-grid{grid-template-columns:repeat(5,minmax(220px,78vw))}
   .nerd-value{padding:24px 18px}
   .nerd-value:first-child{padding-left:0}
   .home-work-heading h2{font-size:clamp(36px,10vw,54px)}
-  .home-work-slider{height:460px}
-  .home-work-card{width:min(78vw,360px)}
   .home-work-card-copy{align-items:center;flex-direction:column;gap:5px;text-align:center}
+  .home-work-slider {
+    height: 620px;
+  }
+
+  .home-work-card {
+    width: min(76vw, 290px);
+  }
 }
 
 @media(prefers-reduced-motion:reduce){

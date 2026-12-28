@@ -208,7 +208,7 @@ export function initCardVideos() {
         if (!dragging && !slider.matches(':hover')) {
           goTo(Math.round(position) + 1);
         }
-      }, 2500);
+      }, 2000);
     };
 
     slider.addEventListener('mouseenter', stopAutoplay);

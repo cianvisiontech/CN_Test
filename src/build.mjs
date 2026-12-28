@@ -103,27 +103,43 @@ const projectCard = (w) => {
  </article>`;
 };
 const projectCards = validWorks.map(projectCard).join('');
-const homeWorkCards = validWorks.map(({data:d},i) => {
-  const isReel = d.videoAspect === 'vertical';
+// The address opens the Google listing wherever {{address}} is used.
+const addressLink = `<a class="address-link" href="${esc(config.MAP_URL)}" target="_blank" rel="noopener">${esc(config.ADDRESS)}</a>`;
+const homeWorkCards = validWorks
+  .filter(({ data }) => Boolean(data.video))
+  .map(({ data: d }, i) => {
 
-  const media = d.video
-    ? `<video class="home-work-video${isReel?' is-vertical':''}" data-card-video data-home-card-video muted loop playsinline preload="metadata"${d.image?` poster="${esc(d.image)}"`:''}><source src="${esc(d.video)}" type="video/mp4"></video>`
-    : d.image
-      ? `<img src="${esc(d.image)}" alt="${esc(d.imageAlt||d.client+' project')}" loading="${i<3?'eager':'lazy'}">`
-      : `<span class="home-work-placeholder">${esc(d.client)}</span>`;
+    const isReel = d.videoAspect === 'vertical';
 
-   return `<article class="home-work-card">
-    <div class="home-work-media${d.video?' has-video':''}${isReel?' is-reel':''}">
-      ${media}
-      ${''}
-      <a class="home-work-open" href="/work/${esc(d.slug)}.html" aria-label="View ${esc(d.client)} project">↗</a>
-    </div>
-    <div class="home-work-card-copy">
-      <h3>${esc(d.client)}</h3>
-      <span>${esc(d.categoryLabel||d.category)}</span>
-    </div>
-  </article>`;
-}).join('');
+    const media = `
+      <video
+        class="home-work-video${isReel ? ' is-vertical' : ''}"
+        data-card-video
+        data-home-card-video
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        ${d.image ? `poster="${esc(d.image)}"` : ''}
+      >
+        <source src="${esc(d.video)}" type="video/mp4">
+      </video>
+    `;
+
+    return `<article class="home-work-card">
+      <div class="home-work-media has-video${isReel ? ' is-reel' : ''}">
+        ${media}
+        <a class="home-work-open"
+           href="/work/${esc(d.slug)}.html"
+           aria-label="View ${esc(d.client)} project">↗</a>
+      </div>
+
+      <div class="home-work-card-copy">
+        <h3>${esc(d.client)}</h3>
+        <span>${esc(d.categoryLabel || d.category)}</span>
+      </div>
+    </article>`;
+  }).join('');
 const pillarCards = serviceJsons.slice(0,4).map((s,i)=>`<a class="pillar-card reveal" style="--reveal-delay:${i*90}ms" href="/services/${esc(s.slug)}.html"><span class="card-index">✳</span><h3>${esc(s.title)}</h3><p>${esc(s.short || s.intro)}</p><span class="text-link">Explore service ↗</span></a>`).join('');
 const testimonial = await json('content/testimonials.json');
 const testimonialCards = testimonial.map(t=>`<figure class="quote-card reveal"><blockquote>“${esc(t.quote)}”</blockquote><figcaption><strong>${esc(t.name)}</strong><span>${esc(t.role || '')}</span></figcaption></figure>`).join('');
@@ -153,12 +169,12 @@ let html=(await read(`src/pages/${key}.html`))
   .replaceAll('{{phone_link}}',esc(config.PHONE_LINK))
   .replaceAll('{{phone_display}}',esc(config.PHONE_DISPLAY))
   .replaceAll('{{email}}',esc(config.EMAIL))
-  .replaceAll('{{address}}',esc(config.ADDRESS));
- if(key==='privacy-policy') { const old=await read('_archive/phase1-pages/privacy-policy.html'); const start=old.indexOf('<p>Effective Date:'); const end=old.indexOf('</h5>',start); const section=start>=0&&end>start?old.slice(start,end+5).replace(/<br\s*\/?\s*>/gi,'<br>').replace(/\sclass="[^"]*"/g,''):''; html=html.replace(/<section class="section wrap prose">[\s\S]*?<\/section>/,`<section class="section wrap prose">${section}</section>`).replace('The existing privacy statement is being reviewed for this redesign. For questions about an enquiry, contact','Read the current privacy information below. For questions, contact'); }
+  .replaceAll('{{address}}',addressLink);
+ if(key==='privacy-policy') { const old=await read('_archive/phase1-pages/privacy-policy.html'); const start=old.indexOf('<p>Effective Date:'); const end=old.indexOf('</h5>',start); const section=start>=0&&end>start?old.slice(start,end+5).replace(/<br\s*\/?\s*>/gi,'<br>').replace(/\sclass="[^"]*"/g,'').replace(/104A\s*,\s*Gyandeep[\s\S]*?400049/g,addressLink):''; html=html.replace(/<section class="section wrap prose">[\s\S]*?<\/section>/,`<section class="section wrap prose">${section}</section>`).replace('The existing privacy statement is being reviewed for this redesign. For questions about an enquiry, contact','Read the current privacy information below. For questions, contact'); }
  if(key==='contact') html=html.replace('<form class="project-form" data-contact-form novalidate>','<form class="project-form" data-contact-form data-endpoint="'+esc(config.FORM_ENDPOINT)+'" novalidate>').replace('We use these details only to reply to your enquiry.','');
  return html;
 };
-const schemaOrg = { '@context':'https://schema.org','@type':'Organization',name:'Creative Nerds',url:base,logo:`${base}/assets/images/brand/creative-nerds-logo.png`,email:config.EMAIL,telephone:config.PHONE_DISPLAY,address:{'@type':'PostalAddress',streetAddress:config.ADDRESS,addressLocality:'Mumbai',addressRegion:'Maharashtra',postalCode:'400049',addressCountry:'IN'},sameAs:[config.INSTAGRAM,config.LINKEDIN] };
+const schemaOrg = { '@context':'https://schema.org','@type':'Organization',name:'Creative Nerds',url:base,logo:`${base}/assets/images/brand/creative-nerds-logo.png`,email:config.EMAIL,telephone:config.PHONE_DISPLAY,address:{'@type':'PostalAddress',streetAddress:'1306, Neminath Square, 13th Floor, Ram Mandir Signal, S.V. Road, Siddharth Nagar, Goregaon West',addressLocality:'Mumbai',addressRegion:'Maharashtra',postalCode:'400104',addressCountry:'IN'},sameAs:[config.INSTAGRAM,config.LINKEDIN] };
 const render = async ({url,title,description,key,body,ogType='website',schemaType='WebPage',extraSchema=[],seoTitle,shareImage={src:'/assets/images/brand/creative-nerds-social-card.png',sized:true}}) => {
  const canonical = new URL(url,`${base}/`).href;
  const headTitle=seoTitle|| (title.length>60?`${title.slice(0,39).replace(/\s+\S*$/,'')}… | Creative Nerds`:title);
@@ -168,7 +184,7 @@ const render = async ({url,title,description,key,body,ogType='website',schemaTyp
  const crumbSchema=url==='/'?[]:[{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:`${base}/`},...(trail?[{'@type':'ListItem',position:2,name:trail.hubName,item:`${base}${trail.hub}`}]:[]),{'@type':'ListItem',position:trail?3:2,name:title.split(' | ')[0],item:canonical}]}];
  const schema = [{...schemaOrg}, {'@context':'https://schema.org','@type':'WebSite',name:'Creative Nerds',url:base}, ...(schemaType?[{'@context':'https://schema.org','@type':schemaType,name:title,url:canonical,description,...(url==='/'?{publisher:{'@type':'Organization',name:'Creative Nerds'}}:{})}]:[]),...crumbSchema,...extraSchema];
  const head = headTemplate.replaceAll('{{description}}',esc(headDescription)).replaceAll('{{canonical}}',canonical).replaceAll('{{og_type}}',ogType).replaceAll('{{title}}',esc(headTitle)).replaceAll('{{og_image}}',esc(`${base}${shareImage.src}`)).replace('{{og_image_size}}',`${shareImage.sized?'<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">':''}${shareImage.alt?`\n<meta property="og:image:alt" content="${esc(shareImage.alt)}">`:''}`).replace('{{journal_css}}','<link rel="stylesheet" href="/assets/styles/journal.css">').replace('{{gtm_head}}',`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${esc(config.GTM_ID)}');`);
- const footerHtml=footer.replaceAll('{{phone_link}}',esc(config.PHONE_LINK)).replaceAll('{{phone_display}}',esc(config.PHONE_DISPLAY)).replaceAll('{{email}}',esc(config.EMAIL)).replaceAll('{{address}}',esc(config.ADDRESS)).replaceAll('{{instagram}}',esc(config.INSTAGRAM)).replaceAll('{{linkedin}}',esc(config.LINKEDIN));
+ const footerHtml=footer.replaceAll('{{phone_link}}',esc(config.PHONE_LINK)).replaceAll('{{phone_display}}',esc(config.PHONE_DISPLAY)).replaceAll('{{email}}',esc(config.EMAIL)).replaceAll('{{address}}',addressLink).replaceAll('{{instagram}}',esc(config.INSTAGRAM)).replaceAll('{{linkedin}}',esc(config.LINKEDIN));
  const doc = pageTemplate.replaceAll('{{title}}',esc(headTitle)).replace('{{head}}',head).replace('{{schema}}',`<script type="application/ld+json">${JSON.stringify(schema)}</script>${staging?'<meta name="robots" content="noindex,nofollow">':''}`).replace('{{body_class}}',`page-${key.replace(/[^a-z0-9-]/gi,'-')}`).replace('{{header}}',header).replace('{{body_start}}',bodyStart.replace('{{gtm_id}}',esc(config.GTM_ID))).replace('{{body}}',crumbs+body).replace('{{footer}}',footerHtml).replace('{{body_end}}','');
  await put(url,doc);
 };
