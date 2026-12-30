@@ -12,24 +12,31 @@ RewriteCond %{HTTP_HOST} !^creativenerds\.in$ [NC]
 RewriteRule ^ https://creativenerds.in%{REQUEST_URI} [R=301,L]
 
 # Previous service page paths remain resolvable.
-RewriteRule ^brand-strategy\.html$ /services/brand-strategy.html [R=301,L,NC]
-RewriteRule ^website-design-development\.html$ /services/website-design-development.html [R=301,L,NC]
-RewriteRule ^ui-ux-digital-experiences\.html$ /services/ui-ux-digital-experiences.html [R=301,L,NC]
-RewriteRule ^performance-marketing\.html$ /services/performance-marketing.html [R=301,L,NC]
-RewriteRule ^social-media-marketing\.html$ /services/social-media-marketing.html [R=301,L,NC]
-RewriteRule ^seo-organic-growth\.html$ /services/seo-organic-growth.html [R=301,L,NC]
-RewriteRule ^creative-content-production\.html$ /services/creative-content-production.html [R=301,L,NC]
-RewriteRule ^influencer-campaign-marketing\.html$ /services/influencer-campaign-marketing.html [R=301,L,NC]
+RewriteRule ^brand-strategy(?:\.html)?$ /services/brand-strategy [R=301,L,NC]
+RewriteRule ^website-design-development(?:\.html)?$ /services/website-design-development [R=301,L,NC]
+RewriteRule ^ui-ux-digital-experiences(?:\.html)?$ /services/ui-ux-digital-experiences [R=301,L,NC]
+RewriteRule ^performance-marketing(?:\.html)?$ /services/performance-marketing [R=301,L,NC]
+RewriteRule ^social-media-marketing(?:\.html)?$ /services/social-media-marketing [R=301,L,NC]
+RewriteRule ^seo-organic-growth(?:\.html)?$ /services/seo-organic-growth [R=301,L,NC]
+RewriteRule ^creative-content-production(?:\.html)?$ /services/creative-content-production [R=301,L,NC]
+RewriteRule ^influencer-campaign-marketing(?:\.html)?$ /services/influencer-campaign-marketing [R=301,L,NC]
 
 # Old theme/demo routes.
-RewriteRule ^project-details-v1\.html$ /projects.html [R=301,L,NC]
-RewriteRule ^blog-v1\.html$ /blogs.html [R=301,L,NC]
-RewriteRule ^blog-details\.html$ /blogs.html [R=301,L,NC]
-RewriteRule ^blogs/(?:2/)?blogs\.html$ /blogs.html [R=301,L,NC]
-RewriteRule ^blogs/2/What%20Business%20Goals%20Is%20Your%20Current%20Website%20Not%20Meeting\.html$ /blogs/2/what-business-goals-is-your-current-website-not-meeting.html [R=301,L,NC]
+RewriteRule ^project-details-v1(?:\.html)?$ /projects [R=301,L,NC]
+RewriteRule ^blog-v1(?:\.html)?$ /blogs [R=301,L,NC]
+RewriteRule ^blog-details(?:\.html)?$ /blogs [R=301,L,NC]
+RewriteRule ^blogs/(?:2/)?blogs(?:\.html)?$ /blogs [R=301,L,NC]
+RewriteRule "^blogs/2/What Business Goals Is Your Current Website Not Meeting(?:\.html)?$" /blogs/2/what-business-goals-is-your-current-website-not-meeting [R=301,L,NC]
 
 # Clean page addresses: /services shows services.html.
 RewriteRule ^admin$ /admin/ [R=301,L]
+RewriteRule ^work/?$ /projects [R=301,L]
+# Old .html links that visitors open are forwarded (THE_REQUEST = what the browser asked for).
+RewriteCond %{THE_REQUEST} \s/+(?:[^?\s]*/)?index\.html[?\s] [NC]
+RewriteRule ^(.+/)?index\.html$ /$1 [R=301,L,NC]
+RewriteCond %{THE_REQUEST} \s[^?\s]+\.html[?\s] [NC]
+RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+RewriteRule ^(?!404\.html$)(.+)\.html$ /$1 [R=301,L]
 RewriteCond %{DOCUMENT_ROOT}/$1.html -f
 RewriteRule ^(.+[^/])/$ /$1 [R=301,L]
 RewriteCond %{REQUEST_URI} !\.html$ [NC]

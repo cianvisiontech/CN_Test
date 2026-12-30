@@ -11,3 +11,5 @@ Archived theme/demo endpoints are redirected by `.htaccess`:
 - The former uppercase/space article route redirects to `/blogs/2/what-business-goals-is-your-current-website-not-meeting.html`.
 
 Before deployment, confirm the preferred canonical host. The current canonical URL is the non-www domain from `content/site.config.json`; `.htaccess` must use the same host.
+
+Since 30 Dec 2026 pages are served without `.html` (`/services`, `/blogs/2/<slug>`). The files keep their `.html` names, `src/clean-urls.mjs` shortens every link during the build, and `.htaccess` forwards the old `.html` addresses with a 301.

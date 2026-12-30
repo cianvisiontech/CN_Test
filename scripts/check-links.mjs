@@ -19,7 +19,9 @@ async function walk(dir){
       const relative=target.startsWith('/')?`.${target}`:path.join(path.relative(root,path.dirname(file)),target);
       const candidate=path.resolve(root,relative);
       if(candidate!==root&&!candidate.startsWith(root+path.sep))continue;
-      const resolved=path.extname(candidate)?candidate:path.join(candidate,'index.html');
+      // Page addresses have no extension: /services is services.html.
+      if(/\.html$/i.test(target)){errors.push(`${path.relative(root,file)} → ${ref} (should not end in .html)`);continue;}
+      const resolved=path.extname(candidate)?candidate:target.endsWith('/')?path.join(candidate,'index.html'):`${candidate}.html`;
       try{await fs.access(resolved);}catch{errors.push(`${path.relative(root,file)} → ${ref}`);}
     }
   }

@@ -41,8 +41,12 @@ const server = http.createServer(async (req, res) => {
     let file = filePath;
 
     const info = await fs.stat(file).catch(() => null);
+    const page = pathname.endsWith('/') ? null : await fs.stat(`${file}.html`).catch(() => null);
 
-    if (info?.isDirectory()) {
+    // Clean addresses: /services shows services.html, as .htaccess does on the live server.
+    if (page && !info?.isFile()) {
+      file = `${file}.html`;
+    } else if (info?.isDirectory()) {
       file = path.join(file, 'index.html');
     }
 

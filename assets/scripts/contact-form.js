@@ -9,7 +9,7 @@ export function initContactForm() {
     const values=Object.fromEntries(new FormData(form).entries());
     if(endpoint){
       status.textContent='Sending your enquiry…';
-      try { const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(values)}); if(!response.ok)throw new Error(); location.assign('/thank-you.html'); }
+      try { const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(values)}); if(!response.ok)throw new Error(); location.assign('/thank-you'); }
       catch { status.textContent='We could not send your enquiry just now. Please email info@creativenerds.in.'; }
     } else {
       const subject=encodeURIComponent(`Website enquiry: ${values.name} — ${values.need}`);
