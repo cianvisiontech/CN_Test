@@ -255,10 +255,11 @@ for (const file of ['.htaccess', 'robots.txt']) {
     console.log('.htaccess not found; skipping Apache-only configuration.');
   }
 }
-const sitemap=[...pageDefs.map(x=>x[0]),...serviceJsons.map(s=>`/services/${s.slug}.html`),'/blogs.html',...blogs.map(x=>x.d.url||`/blogs/${x.d.slug}.html`),...validWorks.map(w=>`/work/${w.data.slug}.html`)];
+const sitemap=[...pageDefs.map(x=>x[0]).filter(u=>!['/404.html','/thank-you.html'].includes(u)),...serviceJsons.map(s=>`/services/${s.slug}.html`),'/blogs.html',...blogs.map(x=>x.d.url||`/blogs/${x.d.slug}.html`),...validWorks.map(w=>`/work/${w.data.slug}.html`)];
 const sitemapDate=new Date().toISOString().slice(0,10);
 await fs.writeFile(path.join(out,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...new Set(sitemap)].map(u=>`  <url><loc>${new URL(u,`${base}/`).href}</loc><lastmod>${sitemapDate}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 await fs.writeFile(path.join(out,'robots.txt'),`User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: ${base}/sitemap.xml\n`);
 await cleanUrls(out,base);
 await versionAssets(out);
-console.log(`Built ${new Set(sitemap).size} pages into dist (${staging?'staging/noindex':'production'} mode).`);
+const pageCount=(await fs.readdir(out,{recursive:true})).filter(f=>f.endsWith('.html')).length;
+console.log(`Built ${pageCount} pages into dist (${staging?'staging/noindex':'production'} mode).`);
